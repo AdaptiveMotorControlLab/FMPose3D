@@ -11,6 +11,7 @@ Licensed under Apache 2.0
 Auto-download checkpoint files from Google Drive if they don't exist.
 Downloads to user cache directory for better compatibility.
 """
+import importlib.util
 import os
 import sys
 import platform
@@ -50,15 +51,27 @@ def get_checkpoint_path(filename):
     return os.path.join(get_checkpoint_dir(), filename)
 
 def install_gdown():
-    """Install gdown if not available."""
+    """Return gdown. It is a package dependency; older environments can install it with pip."""
     try:
         import gdown
         return gdown
     except ImportError:
+        pass
+
+    if importlib.util.find_spec("pip") is not None:
         print("Installing gdown for Google Drive downloads...")
         os.system(f"{sys.executable} -m pip install gdown -q")
-        import gdown
-        return gdown
+        try:
+            import gdown
+            return gdown
+        except ImportError:
+            pass
+
+    raise ImportError(
+        "gdown is required to download the YOLO and HRNet checkpoints. "
+        "Install it with `pip install gdown`, or reinstall fmpose3d so its "
+        "dependencies are updated."
+    )
 
 def download_folder(output_dir):
     """Download all files from the Google Drive folder."""

@@ -43,6 +43,7 @@ dependencies = [
     "filterpy>=1.4.5",
     "pandas>=1.0.1",
     "huggingface_hub>=0.20.0",
+    "gdown>=5.2",
 ]
 
 [project.optional-dependencies]
